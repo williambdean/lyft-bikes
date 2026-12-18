@@ -1,0 +1,42 @@
+name: Lock refresh
+
+on:
+  schedule:
+    # 1st of every month at 06:00 UTC
+    - cron: '0 6 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v5
+
+    - name: Set up Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.11'
+
+    - name: Install poetry
+      run: pipx install poetry
+
+    - name: Re-lock dependencies
+      run: poetry lock
+
+    - name: Open PR if the lock changed
+      uses: peter-evans/create-pull-request@v7
+      with:
+        branch: lock-refresh
+        branch-suffix: timestamp
+        delete-branch: true
+        title: 'chore: monthly poetry.lock refresh'
+        body: >-
+          Scheduled `poetry lock` refresh. This keeps the lock within
+          reach of patched dependency versions so Dependabot alerts
+          do not pile up.
+        labels: dependencies
+        commit-message: 'chore: refresh poetry.lock'
