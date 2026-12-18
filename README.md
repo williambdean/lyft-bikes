@@ -24,6 +24,9 @@ Install from `pip`
 $ pip install lyft-bikes
 ```
 
+Requires Python 3.11 or newer. See `CHANGELOG.md` for the history of
+changes to supported versions.
+
 ## Documentation
 
 The documentation is hosted on [GitHub Pages](https://williambdean.github.io/lyft-bikes/).
