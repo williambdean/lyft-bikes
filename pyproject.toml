@@ -38,7 +38,7 @@ boundary = ["geopandas"]
 pytest = "^9.0.0"
 pytest-cov = "^7.0.0"
 black = "^26.10.1"
-ipython = "^8.10.0"
+ipython = ">=8.10,<10.0"
 matplotlib = "^3.9.0"
 
 
