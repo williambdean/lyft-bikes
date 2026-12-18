@@ -26,7 +26,7 @@ classifiers = [
 ]
 
 [tool.poetry.dependencies]
-python = ">=3.10,<4.0"
+python = ">=3.11,<4.0"
 pandas = "*"
 requests = "*"
 geopandas = { version = "*", optional = true}
@@ -35,11 +35,11 @@ geopandas = { version = "*", optional = true}
 boundary = ["geopandas"]
 
 [tool.poetry.group.dev.dependencies]
-pytest = "^7.3.2"
-pytest-cov = "^4.1.0"
-black = "^23.3.0"
-ipython = "8.8.0"
-matplotlib = "^3.7.2"
+pytest = "^9.0.0"
+pytest-cov = "^7.0.0"
+black = "^26.10.1"
+ipython = "^8.10.0"
+matplotlib = "^3.9.0"
 
 
 [tool.poetry.group.docs.dependencies]
@@ -66,10 +66,9 @@ legacy_tox_ini = """
     isolated_build = true
     env_list =
         # tox and distutils
+        py313
         py312
         py311
-        py310
-        py39
 
     [testenv]
     deps =
