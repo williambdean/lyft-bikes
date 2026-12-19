@@ -14,10 +14,10 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@v7
 
     - name: Set up Python
-      uses: actions/setup-python@v6
+      uses: actions/setup-python@v7
       with:
         python-version: '3.11'
 
@@ -28,7 +28,7 @@ jobs:
       run: poetry lock
 
     - name: Open PR if the lock changed
-      uses: peter-evans/create-pull-request@v7
+      uses: peter-evans/create-pull-request@v8
       with:
         branch: lock-refresh
         branch-suffix: timestamp
