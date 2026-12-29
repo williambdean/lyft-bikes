@@ -8,7 +8,7 @@ from dateutil.relativedelta import relativedelta
 
 
 class DateRangeError(Exception):
-    """This date is before the Divvy start."""
+    """The requested dates are unsupported or out of order."""
 
 
 class DefaultDates:

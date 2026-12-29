@@ -3,6 +3,7 @@ import pytest
 import pandas as pd
 
 from datetime import date
+from unittest.mock import Mock
 
 from lyft_bikes.historical.dates import DivvyDates, DateRangeError
 from lyft_bikes.historical.historical import HistoricalTrips
@@ -59,3 +60,23 @@ def test_read(historical_trips) -> None:
 
     assert isinstance(df_results, pd.DataFrame)
     assert len(df_results) < 15
+
+
+@pytest.mark.parametrize(
+    "start_date, end_date",
+    [
+        ("2020-03-31", "2020-04-01"),
+        ("2100-01-01", None),
+        ("2021-01-01", "2100-01-01"),
+        ("2021-02-01", "2021-01-31"),
+        ("2021-01-15", "2021-01-14"),
+    ],
+)
+def test_read_rejects_invalid_range_before_download(start_date, end_date) -> None:
+    downloader = Mock()
+    trips = HistoricalTrips(dates=DivvyDates(), downloader=downloader)
+
+    with pytest.raises(DateRangeError):
+        trips.read(start_date=start_date, end_date=end_date)
+
+    downloader.read.assert_not_called()

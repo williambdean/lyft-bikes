@@ -1,8 +1,10 @@
-from datetime import date
+from datetime import date, datetime
 from typing import Protocol, Union
 import warnings
 
 import pandas as pd
+
+from .dates import DateRangeError
 
 
 class Dates(Protocol):
@@ -48,6 +50,9 @@ class HistoricalTrips:
         Returns:
             Historical trip DataFrame for the date range provided.
 
+        Raises:
+            DateRangeError: If either date is unsupported or the end precedes the start.
+
         Examples:
             Read trips from Jan 1st 2021 until Feb 1st 2021
 
@@ -61,6 +66,14 @@ class HistoricalTrips:
         """
         if end_date is None:
             end_date = str(self.dates.last_date)
+
+        # Check both endpoints before downloading any monthly archives.
+        start = datetime.strptime(start_date, "%Y-%m-%d").date()
+        end = datetime.strptime(end_date, "%Y-%m-%d").date()
+        self.dates.check_valid(start)
+        self.dates.check_valid(end)
+        if end < start:
+            raise DateRangeError(f"End date {end} precedes start date {start}.")
 
         df_trips = pd.concat(
             [
