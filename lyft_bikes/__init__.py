@@ -1,15 +1,13 @@
+from functools import wraps
+
 import pandas as pd
 
-from functools import wraps
-from typing import Dict, Union
-
 from lyft_bikes.bikes import Bikes
-from lyft_bikes.stations import StationInfo, StationStatus
-
-from lyft_bikes.historical.historical import HistoricalTrips
-from lyft_bikes.historical import dates as bike_dates, downloader
-
 from lyft_bikes.geo import read_fee_boundary
+from lyft_bikes.historical import dates as bike_dates
+from lyft_bikes.historical import downloader
+from lyft_bikes.historical.historical import HistoricalTrips
+from lyft_bikes.stations import StationInfo, StationStatus
 
 __version__ = "0.1.3"
 
@@ -62,12 +60,12 @@ def read_stations(city: str) -> pd.DataFrame:
     )
 
 
-CITY_DATES: Dict[str, bike_dates.DefaultDates] = {
+CITY_DATES: dict[str, type[bike_dates.DefaultDates]] = {
     "Chicago": bike_dates.DivvyDates,
 }
 
 
-CITY_DOWNLOADERS: Dict[str, downloader.BaseDownloader] = {
+CITY_DOWNLOADERS: dict[str, type[downloader.BaseDownloader]] = {
     "Chicago": downloader.DivvyDownloader,
     "New York City": downloader.CitiBikesDownloader,
     "San Francisco": downloader.BayWheelsDownloader,
@@ -79,7 +77,9 @@ CITY_DOWNLOADERS: Dict[str, downloader.BaseDownloader] = {
 def read_historical_trips(
     start_date: str,
     city: str,
-    end_date: Union[str, None] = None,
+    end_date: str | None = None,
+    *,
+    read_csv: downloader.CSVReader = pd.read_csv,
 ) -> pd.DataFrame:
     """Read historical trips within given range of dates for a city.
 
@@ -87,6 +87,8 @@ def read_historical_trips(
         start_date: start date for the data in %Y-%m-%d format
         city: city to read data from
         end_date: end date in the same format. Defaults to last date available
+        read_csv: Callable that reads an open binary CSV stream into a pandas DataFrame.
+            Defaults to pandas.read_csv. Include started_at for date filtering.
 
     Returns:
         Historical trip DataFrame for the date range provided.
@@ -113,9 +115,9 @@ def read_historical_trips(
 
     dates = CITY_DATES.get(city, bike_dates.DefaultDates)()
 
-    downloader = CITY_DOWNLOADERS[city]()
+    city_downloader = CITY_DOWNLOADERS[city](read_csv=read_csv)
     trips = HistoricalTrips(
         dates=dates,
-        downloader=downloader,
+        downloader=city_downloader,
     )
     return trips.read(start_date=start_date, end_date=end_date)
