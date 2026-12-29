@@ -47,3 +47,22 @@ df_trips_nyc = lyft_bikes.read_historical_trips(
 3  3D48C6F33AFEF329   classic_bike  2023-01-04 08:31:11  2023-01-04 08:42:12               E 53 St & Madison Ave  ...  40.759711 -73.974023  40.759291 -73.988597         member
 4  4865926C3D97BA01  electric_bike  2023-01-03 22:15:34  2023-01-03 22:30:35  Frederick Douglass Blvd & W 112 St  ...  40.801694 -73.957145  40.765909 -73.976342         casual
 ```
+
+## Customize how a CSV is read
+
+The default reader is `pandas.read_csv`. To load fewer columns or control their
+types, pass a callable as `read_csv`. It receives one open binary CSV stream per
+month and must return a pandas DataFrame before the stream closes. Keep
+`started_at` so the requested date range can still be applied.
+
+```python
+from functools import partial
+
+import pandas as pd
+from lyft_bikes import read_historical_trips
+
+read_columns = partial(pd.read_csv, usecols=["ride_id", "started_at"])
+trips = read_historical_trips(
+    "2023-01-01", "Chicago", "2023-01-07", read_csv=read_columns
+)
+```

@@ -1,16 +1,23 @@
 import datetime
 import io
-import requests
 import zipfile
+from collections.abc import Callable
+from typing import IO
 
 import pandas as pd
+import requests
 
 from lyft_bikes.live import BadRequest
 
+CSVReader = Callable[[IO[bytes]], pd.DataFrame]
+
 
 class BaseDownloader:
-    def __init__(self, http_client=requests) -> None:
+    def __init__(
+        self, http_client=requests, *, read_csv: CSVReader = pd.read_csv
+    ) -> None:
         self.http_client = http_client
+        self.read_csv = read_csv
 
     def file_name(self, date: datetime.date, suffix: str) -> str:
         raise NotImplementedError(
@@ -26,16 +33,23 @@ class BaseDownloader:
     def url(self, date: datetime.date):
         return f"{self.base_url}/{self.file_name(date=date, suffix='zip')}"
 
-    def read(self, date: datetime.date) -> pd.DataFrame:
+    def download(self, date: datetime.date) -> bytes:
+        """Download the monthly ZIP archive without parsing it."""
         url = self.url(date=date)
         response = self.http_client.get(url)
 
         if not response.ok:
             raise BadRequest(f"The response for {url} wasn't okay.")
 
-        zipdata = zipfile.ZipFile(io.BytesIO(response.content))
+        return response.content
 
-        return pd.read_csv(zipdata.open(self.file_name(date=date, suffix="csv")))
+    def read(self, date: datetime.date) -> pd.DataFrame:
+        """Pass the open CSV member to the reader and close it when the reader returns."""
+        with (
+            zipfile.ZipFile(io.BytesIO(self.download(date))) as archive,
+            archive.open(self.file_name(date=date, suffix="csv")) as source,
+        ):
+            return self.read_csv(source)
 
 
 class DivvyDownloader(BaseDownloader):

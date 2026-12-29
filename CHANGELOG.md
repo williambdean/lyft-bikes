@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Added
+
+- Historical trip downloaders can return the ZIP bytes with `download()`.
+  Pass a custom `read_csv` callable to a downloader or `read_historical_trips()`
+  to control how each month's CSV is parsed.
+
 ### Changed
 
 - Require Python 3.11 or newer; 3.10 reached end of life in October 2026.
